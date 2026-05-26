@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Govt. Of Kerala - Public Portal</title>
+    <style>
+        /* This is where the CSS goes */
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; padding: 20px; display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 400px; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        header { text-align: center; border-bottom: 2px solid #006400; margin-bottom: 20px; }
+        h2 { color: #006400; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .main-btn { width: 100%; background-color: #006400; color: white; padding: 15px; border: none; border-radius: 5px; margin-top: 20px; font-size: 16px; cursor: pointer; }
+        .secondary-btn { width: 100%; background-color: #555; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer; margin-top: 5px; }
+        .info-text { font-size: 12px; color: #666; margin-top: 5px; }
+        #status-message { margin-top: 15px; padding: 10px; display: none; border-radius: 5px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h2>Govt. Of Kerala</h2>
+        <p>Public Grievance Portal</p>
+    </header>
+
+    <form id="complaintForm">
+        <label for="userName">Full Name</label>
+        <input type="text" id="userName" placeholder="Enter your name" required>
+
+        <label for="office">Government Office</label>
+        <select id="office">
+            <option value="Revenue">Revenue Department</option>
+            <option value="Health">Health Services</option>
+            <option value="KSEB">KSEB (Electricity)</option>
+            <option value="Water">Water Authority</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="complaint">Complaint Details</label>
+        <textarea id="complaint" rows="5" placeholder="Describe the issue..." required></textarea>
+
+        <label for="photoUpload">Upload Evidence (Photo)</label>
+        <input type="file" id="photoUpload" accept="image/*">
+
+        <div id="imagePreviewContainer" style="margin-top: 10px; display: none;">
+            <p style="font-size: 12px; color: #666;">Preview:</p>
+            <img id="outputImage" style="width: 100%; border-radius: 5px; border: 1px solid #ddd;">
+        </div>
+
+        <label>Location Details</label>
+        <button type="button" id="locationBtn" class="secondary-btn">📍 Get Current Location</button>
+        <p id="locationDisplay" class="info-text"></p>
+
+        <input type="hidden" id="lat">
+        <input type="hidden" id="long">
+
+        <button type="submit" class="main-btn">Send to Chief Minister's Office</button>
+    </form>
+
+    <div id="status-message"></div>
+</div>
+
+<script>
+    /* This is where the JavaScript goes */
+    const photoInput = document.getElementById('photoUpload');
+    const outputImage = document.getElementById('outputImage');
+    const previewContainer = document.getElementById('imagePreviewContainer');
+    const locationBtn = document.getElementById('locationBtn');
+    const locationDisplay = document.getElementById('locationDisplay');
+
+    photoInput.addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            outputImage.src = URL.createObjectURL(file);
+            previewContainer.style.display = 'block';
+        }
+    });
+
+    locationBtn.addEventListener('click', function() {
+        if (!navigator.geolocation) {
+            locationDisplay.textContent = "GPS not supported.";
+            return;
+        }
+        locationDisplay.textContent = "Locating...";
+        navigator.geolocation.getCurrentPosition((position) => {
+            document.getElementById('lat').value = position.coords.latitude;
+            document.getElementById('long').value = position.coords.longitude;
+            locationDisplay.textContent = `Captured: ${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}`;
+            locationBtn.style.backgroundColor = "#28a745";
+            locationBtn.textContent = "✅ Location Captured";
+        }, () => {
+            locationDisplay.textContent = "Permission denied. Please host this file online (like GitHub) to use GPS.";
+        });
+    });
+
+    document.getElementById('complaintForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const status = document.getElementById('status-message');
+        status.style.display = 'block';
+        status.style.backgroundColor = '#d4edda';
+        status.style.color = '#155724';
+        status.innerHTML = "<strong>Success!</strong> Your complaint has been prepared for the portal.";
+    });
+</script>
+
+</body>
+</html>
